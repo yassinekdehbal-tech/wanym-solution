@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Manrope } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
 import { AdTags } from "@/components/AdTags";
 import { AttributionCapture } from "@/components/AttributionCapture";
 import { CookieConsent } from "@/components/CookieConsent";
@@ -57,6 +58,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <StickyCta content={content} />
         <AttributionCapture />
         <GoogleTag />
+        {/* Mesure d'audience Vercel : sans cookie ni identifiant persistant, donc hors bandeau de consentement. */}
+        <Analytics />
         <AdTags metaPixelId={env.metaPixelId} linkedinPartnerId={env.linkedinPartnerId} />
         <CookieConsent enabled={Boolean(env.gtagId || env.metaPixelId || env.linkedinPartnerId)} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
