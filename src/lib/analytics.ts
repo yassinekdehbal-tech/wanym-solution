@@ -1,5 +1,7 @@
+import { track as vercelTrack } from "@vercel/analytics";
+
 /**
- * Événements de mesure (Google Ads / gtag). Un seul point d'envoi, jamais de
+ * Événements de mesure (Google Ads / gtag, et mesure d'audience Vercel, sans cookie). Un seul point d'envoi, jamais de
  * donnée personnelle dans les paramètres (pas d'adresse, d'e-mail, de téléphone).
  * Sans balise configurée, l'appel est silencieux.
  */
@@ -19,6 +21,11 @@ const META_EVENTS: Partial<Record<TrackEvent, string>> = { prix_confirme: "ViewC
 
 export function track(name: TrackEvent, params: Record<string, string | number | boolean | undefined> = {}) {
   if (typeof window === "undefined") return;
+  try {
+    vercelTrack(name, Object.fromEntries(Object.entries(params).filter(([, v]) => v !== undefined)) as Record<string, string | number | boolean>);
+  } catch {
+    /* la mesure n'est jamais bloquante */
+  }
   try {
     window.gtag?.("event", name, params);
     if (name === "prix_confirme") fireLeadConversion();
