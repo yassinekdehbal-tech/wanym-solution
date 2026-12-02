@@ -147,7 +147,7 @@ Les concurrents à prix public affiché sont rares : Trusk vend surtout aux ense
 
 Supervan : base ≈ 39 € + 1,85 €/km dès le premier km, aide du chauffeur +15 €, second homme +30 €, temps 20 min offerts puis 10 / 20 / 50 €, dimanche +50 %, nuit × 2,5, annulation 50 % < 6 h ouvrées et 100 % chauffeur en route. Nos avantages lisibles : le 1 m² à 48 € (ils n'ont rien sous 6 m³), le porte-à-porte jusqu'au 3e inclus dans l'option à 18 €, le détail itémisé du prix, le créneau de 4 h tenu par le dispatch.
 
-## 7. Décisions attendues
+## 7. Décisions attendues (état au 19/11, tranchées le 02/12 : § 8)
 
 Chaque ligne se règle dans NAMY (écran Grilles / Comptes / Tarification dynamique) ou par l'API de contenu du site, sans déploiement.
 
@@ -161,3 +161,21 @@ Chaque ligne se règle dans NAMY (écran Grilles / Comptes / Tarification dynami
 8. **Dépassement de temps** : tarif à la minute à fixer et à afficher.
 9. **Jour même** : garder sans majoration, ou vendre un « au plus vite » (+9 € chez Supervan).
 10. ~~Vitesse et fiabilité du devis~~ : corrigé et mesuré le 19/11 (§ 5).
+
+## 8. Décisions prises le 02/12/2026 (appliquées le jour même)
+
+Réglées dans NAMY (grille « SITE WANYM », compte « WANYM SOLUTION — Site web ») et dans le contenu du site, sans déploiement.
+
+| # | Décision | Réglage | Où |
+|---|---|---|---|
+| 1 | Forfaits ≤ 20 km | **40 / 55 / 80 / 120 € HT** (48 / 66 / 96 / 144 € TTC) pour 1 / 2 / 4 / 8 m² | ligne de zone A |
+| 2 | Kilomètre au-delà de 20 km | **1,5 / 2 / 2,5 / 3 € HT/km** selon la taille (`prix_km_vehicules`) | ligne de zone B |
+| 3 | Plafond du prix immédiat | **80 km**, devis au-delà ; le site garde « Île-de-France » | à coder dans l'Edge `creer-commande-publique` (NAMY) : le rayon du compte n'est pas lu par le canal site |
+| 4 | Options | inchangées : porte 15 / 15, équipier 30, étage 10, temps 10 / 20 / 45 € HT | — |
+| 5 | Majorations | dimanche +50 %, soirée +50 %, samedi normal confirmés ; **fériés à ouvrir comme un dimanche (+50 %)** : décidé, mais testé le 02/12 avec `ouvert_feries = true` le 25/12 sortait au prix de semaine (le canal site ne lit ni `majoration_dimanche_ferie` ni `majoration_ferie`, seules les majorations par créneau de `creneaux_client` s'appliquent) → compte remis fermé les fériés, la majoration férié est confiée à NAMY avec le plafond 80 km ; nuit après 21 h fermée | compte + Edge NAMY |
+| 6 | Annulation | palier « 100 % chauffeur en route » **retiré** des CGV, du bloc avant paiement, de la FAQ et des 25 pages SEO ; 24 h gratuite puis 50 %, absence au retrait 50 % | contenu du site |
+| 7 | Échec de livraison | **100 %** (`cout_echec_livraison` 150 → 100), écrit dans les CGV § 3 bis | compte + CGV |
+| 8 | Dépassement de temps | **15 € TTC (12,50 € HT) par quart d'heure entamé**, écrit dans les CGV § 3 bis et `order.depassement_notice`, débité sur l'empreinte | CGV + contenu |
+| 9 | Jour même | sans majoration, inchangé | — |
+
+Prix attendus après décision, trottoir → trottoir en semaine : Argenteuil (6,6 km) 48 / 66 / 96 / 144 € ; Meaux (50,8 km, +30,8 km) 1 m² ≈ 103 €, 2 m² ≈ 140 €, 4 m² ≈ 188 €, 8 m² ≈ 255 € TTC.
