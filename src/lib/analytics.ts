@@ -14,7 +14,9 @@ export type TrackEvent =
   | "assistant_taille_change"
   | "prix_confirme"
   | "paiement_debut"
-  | "devis_envoye";
+  | "devis_envoye"
+  /** Clic sur le bouton principal d'une page d'arrivée (params : page, position). */
+  | "landing_cta_click";
 
 /** Événements standard Meta déclenchés en miroir (le pixel n'existe qu'après consentement). */
 const META_EVENTS: Partial<Record<TrackEvent, string>> = { prix_confirme: "ViewContent", paiement_debut: "InitiateCheckout", devis_envoye: "Lead" };
