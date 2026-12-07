@@ -1,4 +1,5 @@
 import { track as vercelTrack } from "@vercel/analytics";
+import type { MetricEvent } from "@/lib/metrics";
 
 /**
  * Événements de mesure (Google Ads / gtag, et mesure d'audience Vercel, sans cookie). Un seul point d'envoi, jamais de
@@ -14,7 +15,9 @@ export type TrackEvent =
   | "assistant_taille_change"
   | "prix_confirme"
   | "paiement_debut"
-  | "devis_envoye";
+  | "devis_envoye"
+  /** Clic sur le bouton principal d'une page d'arrivée (params : page, position). */
+  | "landing_cta_click";
 
 /** Événements standard Meta déclenchés en miroir (le pixel n'existe qu'après consentement). */
 const META_EVENTS: Partial<Record<TrackEvent, string>> = { prix_confirme: "ViewContent", paiement_debut: "InitiateCheckout", devis_envoye: "Lead" };
@@ -49,4 +52,19 @@ function fireLeadConversion() {
     /* navigation privée : on envoie quand même, Google dédoublonne au comptage « une » */
   }
   window.gtag?.("event", "conversion", { send_to: `${id}/${label}` });
+}
+
+/**
+ * Compteur maison (table `site_metrics`, route POST /api/metrics) : lisible quelle que soit l'offre Vercel.
+ * Envoi non bloquant (sendBeacon, sinon fetch keepalive), jamais de donnée personnelle, jamais d'erreur remontée.
+ */
+export function hit(event: MetricEvent, label = "") {
+  if (typeof window === "undefined") return;
+  try {
+    const body = JSON.stringify({ event, label });
+    if (navigator.sendBeacon?.("/api/metrics", new Blob([body], { type: "application/json" }))) return;
+    fetch("/api/metrics", { method: "POST", headers: { "content-type": "application/json" }, body, keepalive: true }).catch(() => {});
+  } catch {
+    /* la mesure n'est jamais bloquante */
+  }
 }
