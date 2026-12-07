@@ -4,6 +4,7 @@ import { Reassurance } from "@/components/home/Reassurance";
 import { HowItWorks, type Step } from "@/components/home/Sections";
 import { VehicleCard } from "@/components/home/VehicleCards";
 import { LandingCta, LandingStickyCta } from "@/components/landing/LandingCta";
+import { LandingView } from "@/components/landing/LandingView";
 import type { NamyContexte } from "@/lib/namy";
 import { formatEuros } from "@/lib/pricing";
 import { parseJson, splitList } from "@/lib/supabase/content";
@@ -28,6 +29,7 @@ export function SuiviLanding({ c, vehicules, exemples }: { c: SiteContent; vehic
   const steps = parseJson<Step[]>(c["landing_suivi.steps"], []);
   return (
     <main>
+      <LandingView page={PAGE} />
       <section className="relative overflow-hidden bg-brand-800 text-white">
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_60%_at_80%_20%,rgba(0,166,126,0.25),transparent)]" aria-hidden="true" />
         <div className="container-x relative py-10 sm:py-14 lg:py-20">

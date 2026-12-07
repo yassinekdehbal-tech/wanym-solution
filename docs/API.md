@@ -192,3 +192,18 @@ La conversion est envoyée sur `/commander/merci` avec `transaction_id = référ
 ### Suppléments après la course
 
 `POST /api/orders/[id]/charge` `{amount_cents, label, notify_customer?}` (Bearer `CONTENT_API_KEY`) débite un supplément TTC sur la carte conservée à la commande (Checkout `setup_future_usage: off_session`), facture Stripe en repli, journal public + e-mail au client. NAMY peut déclencher la même chose par `POST /api/webhooks/namy` avec `event: "expedition.supplement"`, `montant_ttc`, `libelle`.
+
+## Compteurs maison (07/12/2026)
+
+L'offre Vercel Hobby n'expose ni évènements personnalisés ni dimensions UTM : la table `site_metrics` compte, par jour (Europe/Paris), évènement et libellé, sans aucune donnée personnelle (ni identifiant de visiteur, ni IP stockée). Migration `20261207000000_site_metrics.sql`.
+
+| Méthode | Route | Accès | Description |
+|---|---|---|---|
+| POST | `/metrics` | public, limité à 60 / 10 min par IP | `{ "event": "landing_vue" | "landing_cta_click", "label": "a-z0-9_-, ≤ 40" }` → +1, réponse 204 sans corps, jamais bloquant |
+| GET | `/metrics?since=AAAA-MM-JJ&until=AAAA-MM-JJ&event=` | protégé | `{ metrics: [{day, event, label, count}], totals: { event: n, "event:label": n } }` |
+
+Évènements : `landing_vue` (libellé = la page, une arrivée par chargement) et `landing_cta_click` (libellé = `page_position`, position ∈ `hero`, `bas`, `fixe`). Côté client : `hit()` dans `src/lib/analytics.ts` (sendBeacon). Lecture la plus simple : Supabase → Table Editor → `site_metrics`, ou :
+
+```bash
+curl "https://www.wanymsolution.com/api/metrics?since=2026-12-01" -H "Authorization: Bearer $CONTENT_API_KEY"
+```

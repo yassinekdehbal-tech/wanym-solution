@@ -4,12 +4,13 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { addAttributionUtm } from "@/components/AttributionCapture";
 import { Icon } from "@/components/Icon";
-import { track } from "@/lib/analytics";
+import { hit, track } from "@/lib/analytics";
 
 /**
  * Bouton principal des pages d'arrivée : un lien vers /commander dont chaque clic est compté deux fois,
  * pour être lisible quelle que soit l'offre Vercel :
  * - évènement `landing_cta_click` (page, position) — Vercel Analytics Pro, gtag ;
+ * - compteur maison `landing_cta_click` / `<page>_<position>` (table site_metrics, lisible sur l'offre Hobby) ;
  * - `utm_content=<page>_<position>` est ajouté à l'attribution mémorisée (donc à `orders.utm`) et les
  *   utm_* de la page sont reportés dans l'URL de /commander, pour qu'un rechargement les garde.
  * Jamais de donnée personnelle dans ces paramètres.
@@ -23,6 +24,7 @@ export function LandingCta({ page, position, label, className = "btn-primary" }:
       onClick={(e) => {
         e.preventDefault();
         track("landing_cta_click", { page, position });
+        hit("landing_cta_click", `${page}_${position}`);
         const q = new URLSearchParams();
         try {
           for (const [k, v] of new URLSearchParams(window.location.search)) if (k.startsWith("utm_") && k !== "utm_content") q.set(k, v.slice(0, 200));
