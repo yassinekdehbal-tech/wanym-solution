@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { addAttributionUtm } from "@/components/AttributionCapture";
 import { Icon } from "@/components/Icon";
 import { track } from "@/lib/analytics";
 
@@ -9,9 +10,8 @@ import { track } from "@/lib/analytics";
  * Bouton principal des pages d'arrivée : un lien vers /commander dont chaque clic est compté deux fois,
  * pour être lisible quelle que soit l'offre Vercel :
  * - évènement `landing_cta_click` (page, position) — Vercel Analytics Pro, gtag ;
- * - les utm_* de la page sont reportés sur /commander avec `utm_content=<page>_<position>`, donc la
- *   page vue de /commander porte le clic (offre Hobby : pages vues et UTM seulement) et la commande
- *   garde son `source` (AttributionCapture relit les utm_* à l'arrivée sur /commander).
+ * - `utm_content=<page>_<position>` est ajouté à l'attribution mémorisée (donc à `orders.utm`) et les
+ *   utm_* de la page sont reportés dans l'URL de /commander, pour qu'un rechargement les garde.
  * Jamais de donnée personnelle dans ces paramètres.
  */
 export function LandingCta({ page, position, label, className = "btn-primary" }: { page: string; position: "hero" | "bas" | "fixe"; label: string; className?: string }) {
@@ -29,7 +29,9 @@ export function LandingCta({ page, position, label, className = "btn-primary" }:
         } catch {
           /* ignore */
         }
-        q.set("utm_content", `${page}_${position}`);
+        const content = `${page}_${position}`;
+        q.set("utm_content", content);
+        addAttributionUtm({ utm_content: content });
         router.push(`/commander?${q.toString()}`);
       }}
     >

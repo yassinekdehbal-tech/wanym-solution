@@ -32,3 +32,18 @@ export function readAttribution(): { gclid?: string; utm?: Record<string, string
     return {};
   }
 }
+
+/**
+ * Adds utm_* fields to the stored attribution without reloading the page (client-side navigation
+ * does not re-run the capture above). A first-click gclid is kept untouched, like in the capture.
+ */
+export function addAttributionUtm(utm: Record<string, string>) {
+  try {
+    const a = JSON.parse(localStorage.getItem(ATTRIBUTION_KEY) ?? "null") ?? { gclid: null, utm: {}, at: Date.now(), landing: window.location.pathname };
+    if (a.gclid && Date.now() - a.at < 90 * 86_400_000) return;
+    a.utm = { ...(a.utm ?? {}), ...utm };
+    localStorage.setItem(ATTRIBUTION_KEY, JSON.stringify(a));
+  } catch {
+    /* ignore */
+  }
+}
